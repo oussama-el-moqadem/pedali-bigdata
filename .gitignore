@@ -1,0 +1,72 @@
+# ==============================
+# IDE
+# ==============================
+.idea/
+.vscode/
+*.iml
+
+# ==============================
+# Python
+# ==============================
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+.pytest_cache/
+
+# ==============================
+# Jupyter
+# ==============================
+.ipynb_checkpoints/
+
+# ==============================
+# Environment and secrets
+# ==============================
+.env
+.env.*
+!.env.example
+
+# ==============================
+# Spark
+# ==============================
+spark-warehouse/
+metastore_db/
+derby.log
+spark-events/
+checkpoints/
+
+# ==============================
+# Generated data
+# ==============================
+*.parquet
+*.jsonl
+_delta_log/
+data/generated/
+
+# ==============================
+# Scala / GraphX
+# ==============================
+target/
+.bloop/
+.metals/
+.bsp/
+.scala-build/
+
+# ==============================
+# Docker local storage
+# ==============================
+volumes/
+minio-data/
+kafka-data/
+
+# ==============================
+# Logs
+# ==============================
+*.log
+logs/
+
+# ==============================
+# Operating system
+# ==============================
+.DS_Store
+Thumbs.db
