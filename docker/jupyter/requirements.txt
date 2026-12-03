@@ -1,0 +1,5 @@
+jupyterlab==4.4.10
+pyspark==3.5.9
+ipykernel==6.29.5
+delta-spark==3.3.2
+graphframes-py==0.12.3
