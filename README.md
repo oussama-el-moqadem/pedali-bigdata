@@ -72,7 +72,7 @@ Couches du Data Lake :
 
 - [x] Phase 0 : Préparation de l'environnement local.
 - [x] Phase 1 : Infrastructure Docker.
-- [ ] Phase 2 : Génération des données.
+- [x] Phase 2 : Génération des données.
 - [ ] Phase 3 : SparkCore et RDD.
 - [ ] Phase 4 : Spark SQL et DataFrames.
 - [ ] Phase 5 : Structured Streaming.
@@ -133,6 +133,83 @@ et le bucket MinIO `lake` avant les traitements métier.
 - Structured Streaming : intégration Kafka-Spark-MinIO.
 - Checkpoint : reprise de 2 à 3 événements.
 - Aucun doublon technique pendant le test de reprise.
+
+
+## Generation des donnees Pedali
+
+### Installation des dependances
+
+```bash
+python -m pip install -r producer/requirements.txt
+```
+
+### Generation du referentiel des stations
+
+```bash
+python producer/generate_stations.py
+```
+
+### Generation des donnees historiques
+
+```bash
+python producer/producer.py --mode file --n 50000
+```
+
+### Tests de qualite
+
+```bash
+python tests/test_data_quality.py
+```
+
+### Publication Kafka en temps reel
+
+```bash
+python producer/producer.py --mode kafka --rate 20
+```
+
+Utiliser Ctrl+C pour arreter le producteur.
+
+### Importation dans MinIO
+
+Sous Windows PowerShell :
+
+```powershell
+powershell -ExecutionPolicy Bypass -File .\scripts\upload_history.ps1
+```
+
+### Resultats de validation
+
+| Indicateur | Resultat |
+|---|---:|
+| Stations | 400 |
+| Villes | 4 |
+| Capacite totale | 19667 |
+| Evenements historiques | 50000 |
+| Evenements uniques | 49024 |
+| Doublons | 976 |
+| Taux de doublons | 1.95 % |
+| Retards injectes | 4.79 % |
+| Evenements desordonnes | 2369 |
+| Desordre maximal | 898 secondes |
+| Trajets distincts | 16484 |
+| Trajets termines uniques | 15115 |
+| Chiffre d'affaires simule | 294120.35 MAD |
+| Tests Data Quality | 11/11 |
+| Messages du test Kafka | 1200 |
+| Verification SHA-256 | SUCCESS |
+
+### Scenarios metier simules
+
+- Flux pendulaires du matin et du soir.
+- Station deficitaire S-CAS-002.
+- Boucle touristique a Marrakech.
+- Vehicule V-EB-FAULT-001 en panne repetitive.
+- Evenements tardifs jusqu'a 15 minutes.
+- Doublons sur la cle trip_id et status.
+
+Les donnees sont synthetiques et reproductibles
+avec une seed fixe pour le mode historique.
+
 
 ### Arrêt de l'infrastructure
 
