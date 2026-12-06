@@ -1,0 +1,153 @@
+{
+    "raw_events": 50000,
+    "unique_events": 49024,
+    "duplicates_removed": 976,
+    "completed_trips": 15115,
+    "stations": 400,
+    "total_revenue_mad": 294120.35,
+    "revenue_by_city": [
+        {
+            "city": "Casablanca",
+            "revenue_mad": 118596.49
+        },
+        {
+            "city": "Marrakech",
+            "revenue_mad": 58661.65
+        },
+        {
+            "city": "Rabat",
+            "revenue_mad": 71688.82
+        },
+        {
+            "city": "Tanger",
+            "revenue_mad": 45173.39
+        }
+    ],
+    "average_duration": [
+        {
+            "city": "Casablanca",
+            "vehicle_type": "BIKE",
+            "trip_count": 1933,
+            "average_duration_s": 1505.4950853595446
+        },
+        {
+            "city": "Casablanca",
+            "vehicle_type": "EBIKE",
+            "trip_count": 2748,
+            "average_duration_s": 1457.377729257642
+        },
+        {
+            "city": "Casablanca",
+            "vehicle_type": "SCOOTER",
+            "trip_count": 1373,
+            "average_duration_s": 1472.2206846321924
+        },
+        {
+            "city": "Marrakech",
+            "vehicle_type": "BIKE",
+            "trip_count": 1110,
+            "average_duration_s": 1466.6378378378379
+        },
+        {
+            "city": "Marrakech",
+            "vehicle_type": "EBIKE",
+            "trip_count": 1224,
+            "average_duration_s": 1488.1813725490197
+        },
+        {
+            "city": "Marrakech",
+            "vehicle_type": "SCOOTER",
+            "trip_count": 705,
+            "average_duration_s": 1484.5248226950355
+        },
+        {
+            "city": "Rabat",
+            "vehicle_type": "BIKE",
+            "trip_count": 1298,
+            "average_duration_s": 1494.0292758089367
+        },
+        {
+            "city": "Rabat",
+            "vehicle_type": "EBIKE",
+            "trip_count": 1472,
+            "average_duration_s": 1470.6025815217392
+        },
+        {
+            "city": "Rabat",
+            "vehicle_type": "SCOOTER",
+            "trip_count": 939,
+            "average_duration_s": 1436.3993610223642
+        },
+        {
+            "city": "Tanger",
+            "vehicle_type": "BIKE",
+            "trip_count": 777,
+            "average_duration_s": 1470.7490347490348
+        },
+        {
+            "city": "Tanger",
+            "vehicle_type": "EBIKE",
+            "trip_count": 951,
+            "average_duration_s": 1465.8822292323869
+        },
+        {
+            "city": "Tanger",
+            "vehicle_type": "SCOOTER",
+            "trip_count": 585,
+            "average_duration_s": 1470.9623931623933
+        }
+    ],
+    "top5_stations": [
+        {
+            "rank": 1,
+            "station_id": "S-CAS-002",
+            "name": "Station Hay Hassani 002",
+            "city": "Casablanca",
+            "district": "Hay Hassani",
+            "zone_type": "residentiel",
+            "departures": 833
+        },
+        {
+            "rank": 2,
+            "station_id": "S-RAB-002",
+            "name": "Station Hay Riad 002",
+            "city": "Rabat",
+            "district": "Hay Riad",
+            "zone_type": "residentiel",
+            "departures": 194
+        },
+        {
+            "rank": 3,
+            "station_id": "S-MAR-004",
+            "name": "Station Medina 004",
+            "city": "Marrakech",
+            "district": "Medina",
+            "zone_type": "tourisme",
+            "departures": 190
+        },
+        {
+            "rank": 4,
+            "station_id": "S-MAR-006",
+            "name": "Station Gueliz 006",
+            "city": "Marrakech",
+            "district": "Gueliz",
+            "zone_type": "tourisme",
+            "departures": 185
+        },
+        {
+            "rank": 5,
+            "station_id": "S-RAB-003",
+            "name": "Station Agdal 003",
+            "city": "Rabat",
+            "district": "Agdal",
+            "zone_type": "centre_affaires",
+            "departures": 171
+        }
+    ],
+    "execution_times_s": {
+        "revenue": 1.8944715150000775,
+        "duration": 0.5616410599996016,
+        "top5": 0.9731727159996808,
+        "full_dag": 2.3418061759984994
+    }
+}
