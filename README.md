@@ -73,7 +73,7 @@ Couches du Data Lake :
 - [x] Phase 0 : Préparation de l'environnement local.
 - [x] Phase 1 : Infrastructure Docker.
 - [x] Phase 2 : Génération des données.
-- [ ] Phase 3 : SparkCore et RDD.
+- [x] Phase 3 : SparkCore et RDD.
 - [ ] Phase 4 : Spark SQL et DataFrames.
 - [ ] Phase 5 : Structured Streaming.
 - [ ] Phase 6 : Pipeline de production.
@@ -209,6 +209,73 @@ powershell -ExecutionPolicy Bypass -File .\scripts\upload_history.ps1
 
 Les donnees sont synthetiques et reproductibles
 avec une seed fixe pour le mode historique.
+
+
+## SparkCore et RDD
+
+Notebook : notebooks/04_sparkcore_rdd.ipynb
+
+### Traitements realises
+
+- Chargement distribue depuis MinIO avec sc.textFile().
+- Conversion des messages JSON avec map().
+- Filtrage des trajets termines avec filter().
+- Dedoublonnage par trip_id et status.
+- Calcul du chiffre d'affaires avec reduceByKey().
+- Calcul de la duree moyenne par ville et vehicule.
+- Identification du Top 5 des stations.
+- Analyse du Lineage avec toDebugString().
+- Analyse du DAG, des Stages et du Shuffle.
+- Demonstration de la Lazy Evaluation.
+- Demonstration du recalcul des RDD.
+
+### Resultats metier
+
+| Indicateur | Resultat |
+|---|---:|
+| Evenements bruts | 50000 |
+| Evenements uniques | 49024 |
+| Doublons supprimes | 976 |
+| Trajets termines uniques | 15115 |
+| Chiffre d'affaires brut | 299609.77 MAD |
+| Chiffre d'affaires nettoye | 294120.35 MAD |
+| Surestimation due aux doublons | 5489.42 MAD |
+| Taux de surestimation | 1.87 % |
+
+### Chiffre d'affaires par ville
+
+| Ville | Montant MAD |
+|---|---:|
+| Casablanca | 118596.49 |
+| Rabat | 71688.82 |
+| Marrakech | 58661.65 |
+| Tanger | 45173.39 |
+
+### Performances observees
+
+| Traitement | Duree |
+|---|---:|
+| Lecture et comptage MinIO | 2.510 s |
+| Chiffre d'affaires | 1.894 s |
+| Duree moyenne | 0.562 s |
+| Top 5 stations | 0.973 s |
+| DAG complet sans cache explicite | 2.342 s |
+
+### Analyse du DAG
+
+- Job 18 : SUCCEEDED.
+- 3 Stages : 31, 32 et 33.
+- 12 Tasks executees avec succes.
+- Premier Shuffle : 2.9 MiB.
+- Deuxieme Shuffle : 808 octets.
+
+Les temps d'execution sont des mesures experimentales
+obtenues sur le cluster local.
+
+### Export des resultats
+
+data/results/rdd_results.json
+
 
 
 ### Arrêt de l'infrastructure
