@@ -74,7 +74,7 @@ Couches du Data Lake :
 - [x] Phase 1 : Infrastructure Docker.
 - [x] Phase 2 : Génération des données.
 - [x] Phase 3 : SparkCore et RDD.
-- [ ] Phase 4 : Spark SQL et DataFrames.
+- [x] Phase 4 : Spark SQL et DataFrames.
 - [ ] Phase 5 : Structured Streaming.
 - [ ] Phase 6 : Pipeline de production.
 - [ ] Phase 7 : GraphFrames.
@@ -275,6 +275,112 @@ obtenues sur le cluster local.
 ### Export des resultats
 
 data/results/rdd_results.json
+
+
+## Spark SQL et DataFrames
+
+Notebook : notebooks/05_spark_sql_dataframes.ipynb
+
+### Traitements realises
+
+- Definition des schemas explicites avec StructType.
+- Chargement des donnees JSON depuis MinIO.
+- Validation des champs obligatoires.
+- Dedoublonnage par trip_id et status.
+- Agregations avec DataFrames et Spark SQL.
+- Comparaison automatique des resultats avec les RDD.
+- Jointure Broadcast avec le referentiel des stations.
+- Analyse des trajets par ville et type de zone.
+- Classification des trajets avec trip_band.
+- Comparaison Python UDF et fonctions natives.
+- Ecriture Parquet Snappy partitionnee par ville.
+- Analyse des plans Catalyst avec explain(True).
+- Verification du Partition Pruning.
+- Benchmark RDD vs DataFrame.
+
+### Resultats de validation
+
+| Indicateur | Resultat |
+|---|---:|
+| Evenements bruts | 50000 |
+| Evenements uniques | 49024 |
+| Doublons supprimes | 976 |
+| Trajets termines uniques | 15115 |
+| Stations | 400 |
+| Chiffre d'affaires | 294120.35 MAD |
+| Surestimation due aux doublons | 5489.42 MAD |
+| Groupes ville / zone | 23 |
+| Stations sans correspondance | 0 |
+| Incoherences de ville | 0 |
+| Erreurs de classification | 0 |
+| Doublons dans Silver | 0 |
+
+### Benchmark RDD vs DataFrame
+
+| Traitement | RDD | DataFrame | Speedup |
+|---|---:|---:|---:|
+| Chiffre d'affaires | 0.332 s | 0.123 s | 2.69x |
+| Duree moyenne | 0.286 s | 0.097 s | 2.96x |
+| Top 5 stations | 0.254 s | 0.088 s | 2.88x |
+
+Protocole experimental :
+
+- 15115 trajets termines.
+- 4 partitions initiales.
+- 4 partitions de Shuffle configurees.
+- Donnees mises en cache.
+- Une execution de prechauffage.
+- 5 repetitions mesurees par traitement.
+- Mediane des temps d'execution.
+- AQE desactive pendant le benchmark.
+- Egalite des resultats verifiee.
+
+### Benchmark UDF vs fonctions natives
+
+| Methode | Temps median |
+|---|---:|
+| Python UDF | 0.431 s |
+| Fonctions natives | 0.259 s |
+
+- Speedup : 1.66x.
+- Reduction du temps : 39.94 %.
+- Classifications identiques : 49024/49024.
+
+### Couche Silver historique
+
+Chemin : s3a://lake/silver/trips_history/
+
+- Format : Parquet.
+- Compression : Snappy.
+- Partitionnement : city.
+- Evenements uniques : 49024.
+- Nombre de colonnes : 18.
+- Taille approximative : 1.31 MiB.
+- Temps d'ecriture : 4.265 s.
+
+### Optimisations Spark SQL observees
+
+- BroadcastHashJoin.
+- InMemoryTableScan.
+- CASE WHEN pour la classification native.
+- Partition Pruning sur les fichiers Parquet.
+
+### Export des resultats
+
+data/results/sql_benchmark_results.json
+
+### Limites experimentales
+
+Les performances sont mesurees sur le cluster local
+avec des donnees synthetiques deja preparees et
+mises en cache.
+
+Elles ne representent pas les performances de bout
+en bout du pipeline.
+
+Le Dataset Scala fait uniquement l'objet d'une
+comparaison theorique.
+
 
 
 
