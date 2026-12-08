@@ -35,7 +35,7 @@ services:
 
     restart: unless-stopped
 
-  # ==========================================
+    # ==========================================
   # SPARK WORKER 1
   # ==========================================
 
@@ -58,6 +58,13 @@ services:
       SPARK_WORKER_DIR: /tmp/spark-work
       SPARK_LOCAL_DIRS: /tmp/spark-local
       PYSPARK_PYTHON: python3
+
+      # Automatic cleanup
+      SPARK_WORKER_OPTS: >-
+        -Dspark.worker.cleanup.enabled=true
+        -Dspark.worker.cleanup.interval=600
+        -Dspark.worker.cleanup.appDataTtl=3600
+        -Dspark.storage.cleanupFilesAfterExecutorExit=true
 
     ports:
       - "127.0.0.1:${SPARK_WORKER_1_UI_PORT:-8081}:8081"
@@ -93,6 +100,13 @@ services:
       SPARK_WORKER_DIR: /tmp/spark-work
       SPARK_LOCAL_DIRS: /tmp/spark-local
       PYSPARK_PYTHON: python3
+
+      # Automatic cleanup
+      SPARK_WORKER_OPTS: >-
+        -Dspark.worker.cleanup.enabled=true
+        -Dspark.worker.cleanup.interval=600
+        -Dspark.worker.cleanup.appDataTtl=3600
+        -Dspark.storage.cleanupFilesAfterExecutorExit=true
 
     ports:
       - "127.0.0.1:${SPARK_WORKER_2_UI_PORT:-8082}:8081"
