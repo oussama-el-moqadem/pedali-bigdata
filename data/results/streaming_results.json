@@ -1,0 +1,166 @@
+{
+    "spark_version": "3.5.9",
+    "kafka": {
+        "topic": "trips",
+        "partitions": 3,
+        "offset_validation": [
+            {
+                "kafka_topic": "trips",
+                "kafka_partition": 0,
+                "min_offset": 0,
+                "max_offset": 746,
+                "total_events": 747,
+                "unique_offsets": 747,
+                "expected_events": 747,
+                "missing_offsets": 0
+            },
+            {
+                "kafka_topic": "trips",
+                "kafka_partition": 1,
+                "min_offset": 0,
+                "max_offset": 819,
+                "total_events": 820,
+                "unique_offsets": 820,
+                "expected_events": 820,
+                "missing_offsets": 0
+            },
+            {
+                "kafka_topic": "trips",
+                "kafka_partition": 2,
+                "min_offset": 0,
+                "max_offset": 832,
+                "total_events": 833,
+                "unique_offsets": 833,
+                "expected_events": 833,
+                "missing_offsets": 0
+            }
+        ]
+    },
+    "bronze": {
+        "path": "s3a://lake/bronze/trips_raw/",
+        "checkpoint": "s3a://lake/checkpoints/bronze/trips_raw/",
+        "total_events": 2400,
+        "unique_kafka_messages": 2400,
+        "technical_duplicates": 0
+    },
+    "aggregation": {
+        "output_mode": "complete",
+        "groups": 20,
+        "city_status_counts": [
+            {
+                "city": "Casablanca",
+                "status": "CANCELLED",
+                "count": 26
+            },
+            {
+                "city": "Casablanca",
+                "status": "ENDED",
+                "count": 288
+            },
+            {
+                "city": "Casablanca",
+                "status": "FAULT_REPORTED",
+                "count": 36
+            },
+            {
+                "city": "Casablanca",
+                "status": "RESERVED",
+                "count": 280
+            },
+            {
+                "city": "Casablanca",
+                "status": "UNLOCKED",
+                "count": 316
+            },
+            {
+                "city": "Marrakech",
+                "status": "CANCELLED",
+                "count": 20
+            },
+            {
+                "city": "Marrakech",
+                "status": "ENDED",
+                "count": 146
+            },
+            {
+                "city": "Marrakech",
+                "status": "FAULT_REPORTED",
+                "count": 4
+            },
+            {
+                "city": "Marrakech",
+                "status": "RESERVED",
+                "count": 166
+            },
+            {
+                "city": "Marrakech",
+                "status": "UNLOCKED",
+                "count": 118
+            },
+            {
+                "city": "Rabat",
+                "status": "CANCELLED",
+                "count": 16
+            },
+            {
+                "city": "Rabat",
+                "status": "ENDED",
+                "count": 192
+            },
+            {
+                "city": "Rabat",
+                "status": "FAULT_REPORTED",
+                "count": 6
+            },
+            {
+                "city": "Rabat",
+                "status": "RESERVED",
+                "count": 232
+            },
+            {
+                "city": "Rabat",
+                "status": "UNLOCKED",
+                "count": 194
+            },
+            {
+                "city": "Tanger",
+                "status": "CANCELLED",
+                "count": 12
+            },
+            {
+                "city": "Tanger",
+                "status": "ENDED",
+                "count": 108
+            },
+            {
+                "city": "Tanger",
+                "status": "FAULT_REPORTED",
+                "count": 2
+            },
+            {
+                "city": "Tanger",
+                "status": "RESERVED",
+                "count": 126
+            },
+            {
+                "city": "Tanger",
+                "status": "UNLOCKED",
+                "count": 112
+            }
+        ]
+    },
+    "event_delay": {
+        "min_seconds": -1,
+        "max_seconds": 894,
+        "average_seconds": 25.32125,
+        "events_over_10_minutes": 52
+    },
+    "watermark": {
+        "delay_minutes": 10,
+        "window_minutes": 1,
+        "micro_batches": 26,
+        "input_rows": 2400,
+        "dropped_rows": 38,
+        "drop_rate_pct": 1.5833333333333335
+    }
+}
