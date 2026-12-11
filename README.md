@@ -75,7 +75,7 @@ Couches du Data Lake :
 - [x] Phase 2 : Génération des données.
 - [x] Phase 3 : SparkCore et RDD.
 - [x] Phase 4 : Spark SQL et DataFrames.
-- [ ] Phase 5 : Structured Streaming.
+- [x] Phase 5 : Structured Streaming.
 - [ ] Phase 6 : Pipeline de production.
 - [ ] Phase 7 : GraphFrames.
 - [ ] Phase 8 : GraphX.
@@ -380,6 +380,85 @@ en bout du pipeline.
 
 Le Dataset Scala fait uniquement l'objet d'une
 comparaison theorique.
+
+
+## Spark Structured Streaming
+
+Notebook : notebooks/06_structured_streaming.ipynb
+
+### Traitements realises
+
+- Lecture continue des evenements Kafka.
+- Parsing JSON avec from_json et schema explicite.
+- Affichage des micro-batches en Append Mode.
+- Surveillance des requetes avec Spark UI.
+- Stockage des evenements bruts dans MinIO.
+- Aggregations par ville et statut en Complete Mode.
+- Analyse des offsets Kafka.
+- Gestion des evenements tardifs avec Watermark.
+- Checkpointing persistant dans MinIO.
+
+### Resultats experimentaux
+
+| Indicateur | Resultat |
+|---|---:|
+| Publications Kafka | 2 |
+| Evenements par publication | 1200 |
+| Evenements stockes dans Bronze | 2400 |
+| Messages Kafka uniques | 2400 |
+| Doublons techniques | 0 |
+| Partitions Kafka | 3 |
+| Groupes ville / statut | 20 |
+| Evenements ENDED bruts | 734 |
+| Retard maximal | 894 s |
+| Retard moyen | 25.32 s |
+| Evenements retardes de plus de 10 min | 52 |
+| Lignes rejetees par le Watermark | 38 |
+
+### Performances du premier test
+
+- Debit cible du Producer : 20 evenements/s.
+- Debit moyen final affiche : 19.20 evenements/s.
+- Debit moyen de traitement Spark UI : 132.26 evenements/s.
+- Micro-batches non vides : 13.
+
+### Configuration Streaming
+
+- Spark : 3.5.9.
+- Kafka : 3.9.1.
+- Topic : trips.
+- Mode : Micro-batch.
+- Trigger Console : 5 secondes.
+- Trigger Bronze : 10 secondes.
+- Trigger Aggregation : 10 secondes.
+- Watermark : 10 minutes.
+- Fenetre de demonstration : 1 minute.
+
+### Stockage MinIO
+
+Bronze :
+
+s3a://lake/bronze/trips_raw/
+
+Checkpoint Bronze :
+
+s3a://lake/checkpoints/bronze/trips_raw/
+
+### Export des resultats
+
+data/results/streaming_results.json
+
+### Limites
+
+Les donnees Bronze conservent les doublons metier.
+
+Les evenements tardifs mesures selon le timestamp
+Kafka ne correspondent pas necessairement aux
+lignes rejetees par le Watermark.
+
+L'absence de doublons techniques ne constitue pas
+encore une validation complete de la reprise
+Exactly-once apres interruption.
 
 
 
