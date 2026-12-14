@@ -18,6 +18,8 @@ venv/
 # Jupyter
 # ==============================
 .ipynb_checkpoints/
+.Trash/
+.Trash-*/
 
 # ==============================
 # Environment and secrets

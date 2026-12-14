@@ -76,7 +76,7 @@ Couches du Data Lake :
 - [x] Phase 3 : SparkCore et RDD.
 - [x] Phase 4 : Spark SQL et DataFrames.
 - [x] Phase 5 : Structured Streaming.
-- [ ] Phase 6 : Pipeline de production.
+- [x] Phase 6 : Pipeline de production.
 - [ ] Phase 7 : GraphFrames.
 - [ ] Phase 8 : GraphX.
 - [ ] Phase 9 : Dashboard.
@@ -460,6 +460,106 @@ L'absence de doublons techniques ne constitue pas
 encore une validation complete de la reprise
 Exactly-once apres interruption.
 
+
+
+## Pipeline Streaming avance - Bronze, Silver et Gold
+
+Notebook : notebooks/07_streaming_pipeline.ipynb
+
+### Traitements realises
+
+- Architecture Medallion Bronze, Silver et Gold.
+- Validation des regles metier.
+- Dedoublonnage Stateful avec Watermark.
+- Jointure Stream-Static avec 400 stations.
+- Classification native trip_band.
+- Stockage Silver en Parquet Snappy.
+- Partitionnement par ville et date.
+- Tumbling Window de 10 minutes.
+- Sliding Window de 10 minutes avec un pas de 5 minutes.
+- Session Window de 5 minutes d'inactivite.
+- Ecriture transactionnelle Delta Lake.
+- Historique des transactions et Time Travel.
+- Reprise apres interruption avec checkpoints.
+- Validation des offsets et test d'idempotence.
+
+### Resultats avant le test de reprise
+
+| Indicateur | Resultat |
+|---|---:|
+| Evenements Bronze | 2400 |
+| Evenements Silver | 2337 |
+| Doublons supprimes par le State Store | 40 |
+| Rejets par le Watermark | 23 |
+| Trajets termines Silver | 716 |
+| Chiffre d'affaires Silver | 13622.73 MAD |
+| Comparaisons Gold / Batch reussies | 3/3 |
+
+### Test de reprise
+
+| Indicateur | Resultat |
+|---|---:|
+| Nouveaux messages Kafka confirmes | 3600 |
+| Messages en echec | 0 |
+| Bronze apres reprise | 6000 |
+| Silver apres reprise | 5866 |
+| Nouveaux evenements Silver | 3529 |
+| Offsets manquants | 0 |
+| Doublons techniques Silver | 0 |
+| Doublons metier Silver | 0 |
+| Anciennes lignes Gold perdues | 0 |
+
+### Evolution des tables Delta Lake
+
+| Table | Avant reprise | Apres reprise |
+|---|---:|---:|
+| Tumbling | 7 | 16 |
+| Sliding | 20 | 42 |
+| Session | 1056 | 2109 |
+
+Les trois tables sont passees de la version 1
+a la version 3 pendant le test de reprise.
+
+### Stockage MinIO
+
+Bronze :
+s3a://lake/bronze/trips_raw/
+
+Silver :
+s3a://lake/silver/trips_clean/
+
+Gold :
+s3a://lake/gold/kpi_city_10min/
+s3a://lake/gold/kpi_fault_cancel_10min/
+s3a://lake/gold/kpi_user_sessions/
+
+Checkpoints :
+s3a://lake/checkpoints/
+
+### Garanties de traitement
+
+La reprise controlee confirme l'absence de perte
+de messages Kafka et de doublons techniques
+dans les conditions du test.
+
+Les rejets intentionnels par le Watermark
+sont distingues des pertes techniques.
+
+Les garanties dependent de la retention des
+sources, de la persistance des checkpoints et
+des mecanismes transactionnels des sinks.
+
+### Limites
+
+Le test porte sur une interruption controlee
+et non sur toutes les situations de panne.
+
+Les fenetres Gold encore ouvertes ne sont
+pas immediatement materialisees.
+
+### Export des resultats
+
+data/results/pipeline_results.json
 
 
 
