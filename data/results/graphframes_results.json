@@ -1,0 +1,126 @@
+{
+    "environment": {
+        "spark_version": "3.5.9",
+        "scala_version": "2.12.18",
+        "graphframes_version": "0.12.3",
+        "parallelism": 4
+    },
+    "graph": {
+        "historical_events": 49024,
+        "completed_trips": 15115,
+        "vertices": 400,
+        "edges": 10791,
+        "period_edges": 11781,
+        "self_loops": 299,
+        "non_loop_trips": 14816,
+        "orphan_sources": 0,
+        "orphan_destinations": 0,
+        "cross_city_edges": 0
+    },
+    "degree_analytics": {
+        "total_in_degree": 10791,
+        "total_out_degree": 10791,
+        "total_arrivals": 14816,
+        "total_departures": 14816,
+        "global_balance": 0
+    },
+    "motifs": {
+        "reciprocal_pairs": 1729,
+        "directed_triangles": 32801,
+        "frequent_corridors": 5,
+        "corridor_threshold": 20
+    },
+    "business_scenarios": {
+        "morning_forward": 1145,
+        "morning_reverse": 35,
+        "evening_forward": 1034,
+        "evening_reverse": 62,
+        "rabat_reciprocal_trips": 287,
+        "marrakech_cycle_trips": 480,
+        "marrakech_cycle_strength": 145,
+        "hay_hassani": {
+            "station_id": "S-CAS-002",
+            "capacity": 28,
+            "arrivals": 0,
+            "departures": 833,
+            "net_balance": -833,
+            "pagerank": 0.1500000000000001
+        }
+    },
+    "pagerank": {
+        "iterations": 10,
+        "reset_probability": 0.15,
+        "ranked_stations": 400,
+        "top_5": [
+            {
+                "id": "S-MAR-048",
+                "pagerank": 1.5493184285804538
+            },
+            {
+                "id": "S-MAR-030",
+                "pagerank": 1.5410377794996097
+            },
+            {
+                "id": "S-TAN-057",
+                "pagerank": 1.5407088673794591
+            },
+            {
+                "id": "S-TAN-009",
+                "pagerank": 1.4522137336637015
+            },
+            {
+                "id": "S-TAN-002",
+                "pagerank": 1.4378913261773234
+            }
+        ]
+    },
+    "station_balance": {
+        "deficit": 160,
+        "surplus": 222,
+        "balanced": 18
+    },
+    "rebalancing": {
+        "minimum_daily_imbalance": 2,
+        "capacity_threshold": 0.2,
+        "truck_capacity": 20,
+        "recommendations": 8,
+        "estimated_supply": 80,
+        "estimated_demand": 141,
+        "allocated": 64,
+        "remaining_deficit": 77,
+        "coverage_pct": 45.39007092198582,
+        "limitations": "Historical flow estimates, not real-time vehicle inventory."
+    },
+    "execution_times_seconds": {
+        "degrees": 2.7207827019999513,
+        "reciprocal_motifs": 0.9473833950000881,
+        "triangle_motifs": 0.79814661599994,
+        "pagerank": 7.375379750999855,
+        "rebalancing": 0.0005995780002194806,
+        "parquet_export": 17.697704340998826
+    },
+    "exports": {
+        "graph_analysis_path": "s3a://lake/gold/graph_analysis/",
+        "graphx_vertices_path": "s3a://lake/gold/graph_input/vertices/",
+        "graphx_edges_path": "s3a://lake/gold/graph_input/edges/",
+        "datasets": {
+            "station_metrics": 400,
+            "city_statistics": 4,
+            "global_edges": 10791,
+            "period_edges": 11781,
+            "self_loops": 205,
+            "corridors": 5,
+            "top_city_corridors": 20,
+            "reciprocal_pairs": 1729,
+            "city_reciprocity": 4,
+            "directed_triangles": 32801,
+            "city_triangles": 4,
+            "period_balance": 1200,
+            "rebalancing_candidates": 1200,
+            "rebalancing_recommendations": 8,
+            "rebalancing_coverage": 12,
+            "top_city_pagerank": 20
+        }
+    },
+    "validation_status": "SUCCESS"
+}
