@@ -77,7 +77,7 @@ Couches du Data Lake :
 - [x] Phase 4 : Spark SQL et DataFrames.
 - [x] Phase 5 : Structured Streaming.
 - [x] Phase 6 : Pipeline de production.
-- [ ] Phase 7 : GraphFrames.
+- [x] Phase 7 : GraphFrames.
 - [ ] Phase 8 : GraphX.
 - [ ] Phase 9 : Dashboard.
 - [ ] Phase 10 : Tests et documentation.
@@ -560,6 +560,101 @@ pas immediatement materialisees.
 ### Export des resultats
 
 data/results/pipeline_results.json
+
+
+
+## Analyse de graphes avec GraphFrames
+
+Notebook : notebooks/08_graphframes_analysis.ipynb
+
+### Technologies
+
+- Apache Spark 3.5.9
+- Scala 2.12.18
+- GraphFrames 0.12.3
+- NetworkX
+- Matplotlib
+- MinIO / Parquet
+
+### Construction du graphe
+
+| Indicateur | Resultat |
+|---|---:|
+| Evenements historiques nettoyes | 49024 |
+| Trajets termines | 15115 |
+| Sommets | 400 |
+| Aretes globales | 10791 |
+| Aretes par periode | 11781 |
+| Self-Loops | 299 |
+| Trajets interstations | 14816 |
+| Aretes orphelines | 0 |
+| Aretes inter-villes | 0 |
+
+### Analyse du reseau
+
+- Degres entrants et sortants.
+- Degres ponderes.
+- Corridors de mobilite.
+- Flux pendulaires.
+- Motifs reciproques.
+- Triangles orientes.
+- PageRank avec 10 iterations et reset 0.15.
+- Soldes nets par station et periode.
+
+| Indicateur | Resultat |
+|---|---:|
+| Corridors frequents | 5 |
+| Couples reciproques | 1729 |
+| Triangles orientes | 32801 |
+| Stations deficitaires | 160 |
+| Stations excedentaires | 222 |
+| Stations equilibrees | 18 |
+
+### Scenarios metier valides
+
+- Flux pendulaires du matin : 1145 contre 35.
+- Flux pendulaires du soir : 1034 contre 62.
+- Motif reciproque de Rabat : 287 trajets.
+- Cycle touristique de Marrakech : 480 trajets.
+- Force du cycle touristique : 145.
+- Station S-CAS-002 : solde net de -833.
+
+### Reequilibrage
+
+Approche gloutonne basee sur les soldes
+journaliers moyens, la capacite nominale
+des stations et la distance de Haversine.
+
+| Indicateur | Resultat |
+|---|---:|
+| Recommandations | 8 |
+| Offre estimee | 80 |
+| Demande estimee | 141 |
+| Vehicules alloues | 64 |
+| Deficit restant | 77 |
+| Couverture | 45.39 % |
+
+Les recommandations sont des estimations
+issues des flux historiques simules.
+Elles ne representent pas le stock reel.
+
+### Export MinIO
+
+Resultats analytiques Parquet :
+
+s3a://lake/gold/graph_analysis/
+
+Donnees communes pour GraphX :
+
+s3a://lake/gold/graph_input/vertices/
+s3a://lake/gold/graph_input/edges/
+
+Les identifiants numeriques Long sont
+generes de maniere deterministe.
+
+### Rapport JSON
+
+data/results/graphframes_results.json
 
 
 
