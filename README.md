@@ -78,7 +78,7 @@ Couches du Data Lake :
 - [x] Phase 5 : Structured Streaming.
 - [x] Phase 6 : Pipeline de production.
 - [x] Phase 7 : GraphFrames.
-- [ ] Phase 8 : GraphX.
+- [x] Phase 8 : GraphX.
 - [ ] Phase 9 : Dashboard.
 - [ ] Phase 10 : Tests et documentation.
 
@@ -655,6 +655,281 @@ generes de maniere deterministe.
 ### Rapport JSON
 
 data/results/graphframes_results.json
+
+
+
+---
+
+## GraphX and Scala
+
+**Status: Completed**
+
+This phase implements distributed graph analytics using Apache Spark GraphX and Scala. The graph is constructed from the same historical mobility dataset previously processed with GraphFrames, ensuring consistent input data and comparable analytical results.
+
+### Technical Environment
+
+| Technology | Version / Configuration |
+| --- | --- |
+| Apache Spark | 3.5.9 |
+| Scala | 2.12.18 |
+| Java | 17.0.19 |
+| GraphFrames | 0.12.3 |
+| Hadoop | 3.3.4 |
+| Cluster Manager | Spark Standalone |
+| Spark Workers | 2 |
+| Executor Cores | 4 |
+| Object Storage | MinIO (S3-compatible) |
+| Storage Format | Apache Parquet |
+
+### Implemented Features
+
+- Distributed graph construction with numerical vertex identifiers.
+- Classical and weighted degree computation.
+- Station imbalance analysis.
+- PageRank with 10 iterations and a reset probability of 0.15.
+- Weakly connected components.
+- Directed and unweighted shortest paths.
+- Independent BFS validation.
+- GraphFrames versus GraphX numerical comparison.
+- Controlled performance benchmark.
+- Snapshot restoration and recovery.
+- Partitioned Parquet export.
+- JSON reporting and performance visualization.
+
+### Graph Structure
+
+| Indicator | Result |
+| --- | ---: |
+| Historical unique events | 49,024 |
+| Completed trips | 15,115 |
+| Vertices | 400 |
+| Directed edges | 10,791 |
+| Total edge weight | 14,816 |
+| Excluded self-loop trips | 299 |
+| Orphan vertices | 0 |
+
+![GraphX Build Report](docs/screenshots/238-graphx-build-report.png)
+
+### Station Balance Analysis
+
+| Indicator | Result |
+| --- | ---: |
+| Deficit stations | 160 |
+| Surplus stations | 222 |
+| Balanced stations | 18 |
+| Hay Hassani arrivals | 0 |
+| Hay Hassani departures | 833 |
+| Hay Hassani net balance | -833 |
+| Global net balance | 0 |
+
+The Hay Hassani scenario confirms a significant historical mobility imbalance. The negative net balance indicates cumulative departures exceeding arrivals, rather than an instantaneous negative vehicle inventory.
+
+![GraphX Station Balance](docs/screenshots/310-graphx-station-balance-chart.png)
+
+### PageRank Analysis
+
+| Indicator | Result |
+| --- | ---: |
+| Ranked stations | 400 |
+| Iterations | 10 |
+| Reset probability | 0.15 |
+| Invalid scores | 0 |
+| Minimum score | 0.15 |
+| Maximum score | 1.549318 |
+| Average score | 1.0 |
+| Top 10 overlap with GraphFrames | 100% |
+
+PageRank identifies structurally important stations within the directed mobility network. It provides a centrality indicator that complements classical degrees and historical trip volumes.
+
+![GraphX PageRank Report](docs/screenshots/259-graphx-pagerank-report.png)
+
+### Network Connectivity
+
+| Indicator | Result |
+| --- | ---: |
+| Weakly connected components | 4 |
+| Isolated stations | 0 |
+| Fragmented cities | 0 |
+| Selected landmarks | 7 |
+| Evaluated station-landmark pairs | 2,800 |
+| Reachable pairs | 601 |
+| Unreachable pairs | 2,199 |
+| Same-city accessibility | 85.86% |
+| Reachable cross-city pairs | 0 |
+| BFS validation mismatches | 0 |
+
+Each city forms an independent weakly connected component containing 100 stations.
+
+| City | Component ID | Stations |
+| --- | ---: | ---: |
+| Casablanca | 1 | 100 |
+| Marrakech | 101 | 100 |
+| Rabat | 201 | 100 |
+| Tanger | 301 | 100 |
+
+![Connected Components](docs/screenshots/263-graphx-component-statistics.png)
+
+Shortest-path distances represent the number of directed edges, not geographical distance or travel time.
+
+The independent Breadth-First Search (BFS) implementation confirmed all 2,800 evaluated station-landmark pairs without any distance mismatch.
+
+![Shortest Paths Report](docs/screenshots/280-graphx-shortest-paths-report.png)
+
+### GraphFrames versus GraphX Validation
+
+| Indicator | Result |
+| --- | ---: |
+| Compared stations | 400 |
+| Metrics per station | 7 |
+| Total metric checks | 2,800 |
+| Metric mismatches | 0 |
+| Compared edges | 10,791 |
+| Missing edges | 0 |
+| Edge weight mismatches | 0 |
+| Maximum PageRank difference | 8.88e-16 |
+| Numerical tolerance | 1e-8 |
+| Metric match rate | 100% |
+
+The following seven station metrics were compared:
+
+- InDegree
+- OutDegree
+- Degree
+- Arrivals
+- Departures
+- Net balance
+- PageRank
+
+All metrics were equivalent within the defined numerical tolerance.
+
+![GraphFrames vs GraphX Validation](docs/screenshots/288-graphx-final-comparison-report.png)
+
+### Performance Benchmark
+
+Both libraries were evaluated using Scala, the same graph, four input edge partitions and the same Spark cluster resources.
+
+One warm-up execution and five measured executions were performed for each algorithm and implementation, resulting in 20 measured executions.
+
+Median execution time was selected as the primary performance indicator.
+
+| Algorithm | GraphFrames | GraphX | GraphX Speedup | Time Reduction |
+| --- | ---: | ---: | ---: | ---: |
+| Degrees | 0.284 s | 0.071 s | 4.00x | 74.98% |
+| PageRank | 1.453 s | 1.021 s | 1.42x | 29.70% |
+
+GraphX achieved lower execution times for both evaluated algorithms while preserving numerical equivalence.
+
+#### Median Execution Time
+
+![GraphFrames vs GraphX Benchmark](docs/screenshots/306-graph-benchmark-comparison-chart.png)
+
+#### GraphX Speedup
+
+![GraphX Speedup](docs/screenshots/307-graph-benchmark-speedup-chart.png)
+
+#### Degrees Performance Stability
+
+![Degrees Performance Stability](docs/screenshots/308-graph-degrees-stability.png)
+
+#### PageRank Performance Stability
+
+![PageRank Performance Stability](docs/screenshots/309-graph-pagerank-stability.png)
+
+> These results are specific to the Pedali dataset, the selected implementations and the experimental environment. They do not demonstrate universal GraphX superiority.
+
+### Gold Layer Exports
+
+The GraphX results are stored under:
+
+`s3a://lake/gold/graphx_analysis/`
+
+| Dataset | Rows | City Partitioning |
+| --- | ---: | --- |
+| degrees | 400 | Yes |
+| pagerank | 400 | Yes |
+| connected_components | 400 | Yes |
+| shortest_paths | 2,800 | Yes |
+| comparison | 400 | Yes |
+| benchmark | 2 | No |
+| **Total** | **4,402** | |
+
+Data lake organization:
+
+```text
+gold/
+└── graphx_analysis/
+    ├── result=degrees/
+    ├── result=pagerank/
+    ├── result=connected_components/
+    ├── result=shortest_paths/
+    ├── result=comparison/
+    └── result=benchmark/
+```
+
+All six datasets were successfully validated after writing and reading back the Parquet files.
+
+No missing or unexpected rows were detected.
+
+![GraphX Export Report](docs/screenshots/301-graphx-export-report.png)
+
+### Scala Scripts
+
+```text
+graphx/
+├── 01_graphx_setup.scala
+├── 02_graphx_analysis.scala
+├── 03_graphx_degrees.scala
+├── 04_graphx_pagerank.scala
+├── 05_graphx_connected_components.scala
+├── 06_graphx_shortest_paths.scala
+├── 07_graphx_comparison.scala
+├── 08_graphx_benchmark.scala
+└── 09_graphx_export.scala
+```
+
+### Reports and Visualizations
+
+Generated JSON reports:
+
+- `data/results/graphx_results.json`
+- `data/results/graph_benchmark_raw.json`
+- `data/results/graph_benchmark_results.json`
+
+Generated visualizations:
+
+- `graph_benchmark_comparison.png`
+- `graph_benchmark_speedup.png`
+- `graph_benchmark_degrees_stability.png`
+- `graph_benchmark_pagerank_stability.png`
+- `graphx_station_balance.png`
+
+Visualization notebook:
+
+`notebooks/09_graphx_visualization.ipynb`
+
+### Validation Status
+
+- [x] Scala and GraphX environment
+- [x] Distributed graph construction
+- [x] Classical and weighted degrees
+- [x] Station imbalance analysis
+- [x] PageRank
+- [x] Connected components
+- [x] Shortest paths and BFS validation
+- [x] GraphFrames numerical comparison
+- [x] Performance benchmark
+- [x] Snapshot restoration
+- [x] Parquet export and integrity validation
+- [x] JSON reporting
+- [x] Performance visualizations
+
+### Final GraphX Report
+
+![Final GraphX Report](docs/screenshots/305-graphx-final-report.png)
+
+**PHASE 8 - GRAPHX: SUCCESS**
+
+---
 
 
 

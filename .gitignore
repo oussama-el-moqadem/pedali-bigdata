@@ -1,3 +1,8 @@
+
+# ==================================================
+# PEDALI BIG DATA - GITIGNORE
+# ==================================================
+
 # ==============================
 # IDE
 # ==============================
@@ -13,6 +18,8 @@ __pycache__/
 .venv/
 venv/
 .pytest_cache/
+.mypy_cache/
+.ruff_cache/
 
 # ==============================
 # Jupyter
@@ -29,16 +36,17 @@ venv/
 !.env.example
 
 # ==============================
-# Spark
+# Apache Spark
 # ==============================
 spark-warehouse/
 metastore_db/
 derby.log
 spark-events/
 checkpoints/
+checkpoint/
 
 # ==============================
-# Generated data
+# Generated datasets
 # ==============================
 *.parquet
 *.jsonl
@@ -53,6 +61,7 @@ target/
 .metals/
 .bsp/
 .scala-build/
+*.class
 
 # ==============================
 # Docker local storage
@@ -62,13 +71,29 @@ minio-data/
 kafka-data/
 
 # ==============================
-# Logs
+# Logs and temporary files
 # ==============================
 *.log
 logs/
+*.tmp
+*.temp
 
 # ==============================
 # Operating system
 # ==============================
 .DS_Store
 Thumbs.db
+desktop.ini
+
+# ==============================
+# Project documentation
+# ==============================
+# Keep README files, notebooks, screenshots,
+# JSON reports and performance visualizations.
+#
+# docs/screenshots/
+# data/results/
+# graphx/
+# notebooks/
+#
+# These directories must remain versioned.

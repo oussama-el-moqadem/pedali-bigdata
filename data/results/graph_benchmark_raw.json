@@ -1,0 +1,12 @@
+[
+{"algorithm":"Degrees","run":1,"graphframes_seconds":0.317636939,"graphx_seconds":0.084824086},
+{"algorithm":"Degrees","run":2,"graphframes_seconds":0.283827431,"graphx_seconds":0.086943637},
+{"algorithm":"Degrees","run":3,"graphframes_seconds":0.227735508,"graphx_seconds":0.060915221},
+{"algorithm":"Degrees","run":4,"graphframes_seconds":0.208417213,"graphx_seconds":0.06643943},
+{"algorithm":"Degrees","run":5,"graphframes_seconds":0.307881673,"graphx_seconds":0.0710042},
+{"algorithm":"PageRank","run":1,"graphframes_seconds":1.874474254,"graphx_seconds":1.447030014},
+{"algorithm":"PageRank","run":2,"graphframes_seconds":1.474793356,"graphx_seconds":0.967932354},
+{"algorithm":"PageRank","run":3,"graphframes_seconds":1.452625456,"graphx_seconds":1.025400187},
+{"algorithm":"PageRank","run":4,"graphframes_seconds":1.391613411,"graphx_seconds":0.825265848},
+{"algorithm":"PageRank","run":5,"graphframes_seconds":1.318478819,"graphx_seconds":1.021128778}
+]
