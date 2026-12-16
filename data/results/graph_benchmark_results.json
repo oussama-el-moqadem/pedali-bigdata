@@ -1,0 +1,4 @@
+[
+{"algorithm":"Degrees","runs":5,"graphframes_median_s":0.283827431,"graphx_median_s":0.0710042,"graphframes_min_s":0.208417213,"graphframes_max_s":0.317636939,"graphx_min_s":0.060915221,"graphx_max_s":0.086943637,"graphx_speedup":3.997332988752778,"graphx_time_reduction_pct":74.98332005830683,"winner":"GraphX"},
+{"algorithm":"PageRank","runs":5,"graphframes_median_s":1.452625456,"graphx_median_s":1.021128778,"graphframes_min_s":1.318478819,"graphframes_max_s":1.874474254,"graphx_min_s":0.825265848,"graphx_max_s":1.447030014,"graphx_speedup":1.422568325657354,"graphx_time_reduction_pct":29.70460666359134,"winner":"GraphX"}
+]
