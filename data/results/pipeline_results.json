@@ -1,0 +1,119 @@
+{
+    "spark_version": "3.5.9",
+    "bronze": {
+        "before_recovery": 2400,
+        "after_recovery": 6000,
+        "new_events": 3600,
+        "missing_offsets": 0,
+        "technical_duplicates": 0
+    },
+    "silver": {
+        "before_recovery": 2337,
+        "after_recovery": 5866,
+        "new_events": 3529,
+        "technical_duplicates": 0,
+        "business_duplicates": 0,
+        "recovery_duplicates_removed": 71,
+        "recovery_watermark_dropped": 0,
+        "completed_trips": 1821,
+        "revenue_mad": "34934.18"
+    },
+    "gold": {
+        "before_recovery": {
+            "Tumbling": {
+                "version": 1,
+                "rows": 7
+            },
+            "Sliding": {
+                "version": 1,
+                "rows": 20
+            },
+            "Session": {
+                "version": 1,
+                "rows": 1056
+            }
+        },
+        "after_recovery": {
+            "Tumbling": {
+                "version": 3,
+                "rows": 16,
+                "lost_rows": 0
+            },
+            "Sliding": {
+                "version": 3,
+                "rows": 42,
+                "lost_rows": 0
+            },
+            "Session": {
+                "version": 3,
+                "rows": 2109,
+                "lost_rows": 0
+            }
+        },
+        "initial_batch_comparison": {
+            "Tumbling": {
+                "expected_rows": 7,
+                "actual_rows": 7,
+                "missing_or_different": 0,
+                "unexpected_or_different": 0
+            },
+            "Sliding": {
+                "expected_rows": 20,
+                "actual_rows": 20,
+                "missing_or_different": 0,
+                "unexpected_or_different": 0
+            },
+            "Session": {
+                "expected_rows": 1056,
+                "actual_rows": 1056,
+                "missing_or_different": 0,
+                "unexpected_or_different": 0
+            }
+        },
+        "finalized_trips": 718,
+        "finalized_revenue_mad": "13659.70"
+    },
+    "recovery": {
+        "new_kafka_events": 3600,
+        "offsets_before": {
+            "2": 833,
+            "1": 820,
+            "0": 747
+        },
+        "offsets_after": {
+            "0": 1958,
+            "1": 1983,
+            "2": 2059
+        },
+        "query_id_preserved": true,
+        "run_id_changed": true
+    },
+    "idempotence": {
+        "bronze_unchanged": true,
+        "silver_unchanged": true,
+        "gold": {
+            "Tumbling": {
+                "previous_version": 3,
+                "current_version": 3,
+                "rows": 16,
+                "new_rows": 0,
+                "lost_rows": 0
+            },
+            "Sliding": {
+                "previous_version": 3,
+                "current_version": 3,
+                "rows": 42,
+                "new_rows": 0,
+                "lost_rows": 0
+            },
+            "Session": {
+                "previous_version": 3,
+                "current_version": 3,
+                "rows": 2109,
+                "new_rows": 0,
+                "lost_rows": 0
+            }
+        },
+        "status": "SUCCESS"
+    }
+}
