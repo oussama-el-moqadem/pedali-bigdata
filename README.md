@@ -79,7 +79,7 @@ Couches du Data Lake :
 - [x] Phase 6 : Pipeline de production.
 - [x] Phase 7 : GraphFrames.
 - [x] Phase 8 : GraphX.
-- [ ] Phase 9 : Dashboard.
+- [x] Phase 9 : Dashboard.
 - [ ] Phase 10 : Tests et documentation.
 
 
@@ -931,6 +931,457 @@ Visualization notebook:
 
 ---
 
+## Dashboard analytique Pedali - Streamlit
+
+La phase 9 du projet consiste à mettre en place une interface
+analytique centralisée permettant d'exploiter les résultats
+des traitements Big Data réalisés avec Spark, Kafka, MinIO,
+Delta Lake, GraphFrames et GraphX.
+
+Le dashboard offre une vision métier et technique de la
+mobilité urbaine dans quatre villes marocaines : Casablanca,
+Rabat, Marrakech et Tanger.
+
+### Technologies utilisées
+
+| Technologie | Rôle |
+|---|---|
+| Python 3.11 | Environnement d'exécution du dashboard |
+| Streamlit | Interface web interactive |
+| Pandas | Manipulation des données analytiques |
+| Plotly | Visualisations interactives |
+| PyArrow | Lecture des datasets Parquet |
+| MinIO | Accès au Data Lake |
+| Delta Lake | Consultation des tables Gold et Time Travel |
+| JSON | Exploitation des rapports expérimentaux |
+
+### Architecture du dashboard
+
+L'application adopte une architecture modulaire séparant
+la configuration, les services d'accès aux données,
+les traitements analytiques et les interfaces utilisateur.
+
+```text
+dashboard/
+├── app.py
+├── requirements.txt
+├── .streamlit/
+│   └── config.toml
+├── components/
+│   └── layout.py
+├── config/
+│   └── settings.py
+├── services/
+│   ├── minio_service.py
+│   ├── parquet_service.py
+│   ├── delta_service.py
+│   ├── reports_service.py
+│   ├── overview_service.py
+│   ├── batch_service.py
+│   ├── streaming_service.py
+│   ├── station_service.py
+│   ├── graph_service.py
+│   ├── rebalancing_service.py
+│   ├── benchmark_service.py
+│   └── quality_service.py
+├── views/
+│   ├── overview.py
+│   ├── batch_analytics.py
+│   ├── streaming_analytics.py
+│   ├── stations.py
+│   ├── graph_analytics.py
+│   ├── rebalancing.py
+│   ├── benchmarks.py
+│   └── data_quality.py
+└── tests/
+```
+
+Cette séparation facilite la maintenance, la réutilisation
+des services et la validation indépendante des différents
+modules analytiques.
+
+### Flux d'exploitation des données
+
+```mermaid
+flowchart LR
+    A[Sources historiques] --> B[Spark Batch]
+    C[Kafka] --> D[Spark Structured Streaming]
+    B --> E[MinIO - Silver Parquet]
+    D --> F[MinIO - Bronze]
+    F --> G[MinIO - Silver Streaming]
+    G --> H[MinIO - Gold Delta Lake]
+    E --> I[GraphFrames et GraphX]
+    I --> J[MinIO - Gold Graph Analytics]
+    E --> K[Services Python]
+    G --> K
+    H --> K
+    J --> K
+    L[Rapports JSON] --> K
+    K --> M[Dashboard Streamlit]
+```
+
+Le dashboard fonctionne principalement en lecture seule.
+Il exploite les données déjà produites par le pipeline Spark
+sans modifier les datasets du Data Lake.
+
+### Installation et lancement
+
+Depuis la racine du projet, démarrer l'infrastructure :
+
+```bash
+docker compose up -d
+```
+
+Activer l'environnement virtuel sous Windows PowerShell :
+
+```powershell
+.\.venv\Scripts\Activate.ps1
+```
+
+Installer les dépendances du dashboard :
+
+```bash
+python -m pip install -r dashboard/requirements.txt
+```
+
+Configurer les paramètres MinIO dans le fichier `.env`
+à partir de `.env.example`.
+
+Endpoint local du dashboard vers MinIO :
+
+```dotenv
+DASHBOARD_MINIO_ENDPOINT=http://127.0.0.1:9000
+DASHBOARD_PORT=8501
+```
+
+Lancer l'application :
+
+```bash
+python -m streamlit run dashboard/app.py
+```
+
+URL d'accès :
+
+http://127.0.0.1:8501
+
+Les traitements historiques, Streaming et Graph Analytics
+des phases précédentes doivent avoir été exécutés pour
+disposer de l'ensemble des datasets nécessaires.
+
+### Modules analytiques
+
+| Module | Fonctionnalités principales |
+|---|---|
+| Vue d'ensemble | KPI globaux, comparaison des villes, mobilité |
+| Batch Analytics | Analyse historique, revenus, véhicules, zones et activité temporelle |
+| Streaming Analytics | Fenêtres Tumbling, Sliding, Session et Delta Time Travel |
+| Stations et carte | Cartographie, capacité, activité et déséquilibre des stations |
+| Graph Analytics | Réseau de mobilité, PageRank, motifs, corridors, composantes et chemins |
+| Rééquilibrage | Identification des déficits et recommandations de transferts |
+| Benchmarks | Comparaisons de performances Spark et analyse de stabilité |
+| Data Quality | Contrôles d'intégrité, reprise, idempotence et export des audits |
+
+### Vue d'ensemble
+
+La page principale présente les indicateurs métier globaux
+et permet de filtrer les données par ville.
+
+| Indicateur | Résultat |
+|---|---:|
+| Événements historiques nettoyés | 49 024 |
+| Trajets historiques terminés | 15 115 |
+| Chiffre d'affaires historique | 294 120,35 MAD |
+| Utilisateurs historiques distincts | 8 023 |
+| Stations | 400 |
+| Capacité totale | 19 667 |
+| Villes couvertes | 4 |
+| Événements Silver Streaming | 5 866 |
+
+![Dashboard Global KPI](docs/screenshots/334-dashboard-global-kpi.png)
+
+![City Comparison](docs/screenshots/335-dashboard-city-comparison.png)
+
+Les indicateurs historiques et Streaming sont présentés
+séparément afin de ne pas mélanger des populations issues
+d'expériences différentes.
+
+### Batch Analytics
+
+Le module Batch Analytics exploite les données historiques
+Silver stockées au format Parquet.
+
+Il permet notamment :
+
+- L'analyse du chiffre d'affaires par ville.
+- La comparaison des différents types de véhicules.
+- L'analyse des durées et distances moyennes.
+- L'identification des stations les plus actives.
+- L'analyse quotidienne et horaire de la mobilité.
+- Le filtrage par ville, véhicule et période.
+- L'export CSV des données analytiques.
+
+![Batch Analytics](docs/screenshots/342-batch-city-vehicle.png)
+
+### Streaming Analytics
+
+Le module Streaming Analytics permet de consulter les
+événements Silver et les agrégations Gold Delta Lake.
+
+| Indicateur | Résultat expérimental |
+|---|---:|
+| Événements Bronze après reprise | 6 000 |
+| Événements Silver après reprise | 5 866 |
+| Trajets Streaming terminés | 1 821 |
+| Revenu Streaming | 34 934,18 MAD |
+| Lignes Tumbling | 16 |
+| Lignes Sliding | 42 |
+| Sessions utilisateurs | 2 109 |
+| Version Delta Lake finale | 3 |
+
+Les fonctionnalités comprennent la consultation de
+l'historique des versions Delta Lake, le Time Travel
+et l'actualisation des données.
+
+![Streaming Analytics](docs/screenshots/354-streaming-silver-kpi.png)
+
+![Delta Time Travel](docs/screenshots/363-streaming-delta-time-travel.png)
+
+### Stations et cartographie
+
+La plateforme dispose d'un référentiel de 400 stations,
+réparties uniformément entre quatre villes marocaines.
+
+| Indicateur | Résultat |
+|---|---:|
+| Stations actives | 400 |
+| Stations en déficit | 160 |
+| Stations en surplus | 222 |
+| Stations équilibrées | 18 |
+| Départs historiques | 15 115 |
+| Arrivées historiques | 15 115 |
+| Solde global | 0 |
+
+La station S-CAS-002, située à Hay Hassani, constitue
+un scénario métier simulé particulièrement significatif.
+
+Elle présente 833 départs et aucune arrivée, soit
+un déséquilibre historique de -833.
+
+![Station Map](docs/screenshots/368-stations-morocco-map.png)
+
+![Hay Hassani Analysis](docs/screenshots/376-stations-hay-hassani.png)
+
+### Graph Analytics
+
+Le dashboard exploite les résultats préalablement calculés
+avec GraphFrames et GraphX.
+
+| Indicateur | Résultat |
+|---|---:|
+| Sommets | 400 |
+| Arêtes orientées | 10 791 |
+| Trajets hors boucles | 14 816 |
+| Trajets en boucle | 299 |
+| Paires réciproques | 1 729 |
+| Triangles orientés | 32 801 |
+| Composantes connexes | 4 |
+| Paires de chemins évaluées | 2 800 |
+| Paires accessibles | 601 |
+| Accessibilité intra-ville vers les landmarks | 85,86 % |
+| Métriques GraphFrames/GraphX comparées | 2 800 |
+| Différences détectées selon la tolérance | 0 |
+
+![Mobility Network](docs/screenshots/382-dashboard-mobility-network.png)
+
+![Graph Comparison](docs/screenshots/391-dashboard-graph-comparison.png)
+
+Les résultats de plus courts chemins sont exprimés
+en nombre de sauts dans le graphe et non en distance
+routière ou en durée de déplacement.
+
+### Rééquilibrage des véhicules
+
+Le module de rééquilibrage exploite les déséquilibres
+historiques afin de proposer des transferts de véhicules
+entre stations excédentaires et déficitaires.
+
+| Indicateur | Résultat |
+|---|---:|
+| Offre estimée | 80 véhicules |
+| Demande estimée | 141 véhicules |
+| Véhicules alloués | 64 |
+| Offre non utilisée | 16 |
+| Déficit résiduel | 77 |
+| Taux de couverture | 45,39 % |
+| Recommandations de transfert | 8 |
+| Rotations de camion estimées | 8 |
+| Distance moyenne de transfert | 3,37 km |
+
+![Rebalancing KPI](docs/screenshots/394-dashboard-rebalancing-kpi.png)
+
+![Transfer Map Casablanca](docs/screenshots/401-dashboard-transfer-map-casablanca.png)
+
+Ces recommandations reposent sur les flux historiques
+simulés et ne représentent pas un inventaire réel
+des véhicules disponibles en temps réel.
+
+### Benchmarks et performances
+
+Le dashboard centralise les résultats des comparaisons
+RDD/DataFrame, UDF/fonctions natives et GraphFrames/GraphX.
+
+| Opération | Comparaison | Accélération observée |
+|---|---|---:|
+| Chiffre d'affaires par ville | RDD / DataFrame | 2,69x |
+| Durée moyenne | RDD / DataFrame | 2,96x |
+| Top 5 stations | RDD / DataFrame | 2,88x |
+| Classification des trajets | UDF / Spark Native | 2,10x |
+| Degrees | GraphFrames / GraphX | 4,00x |
+| PageRank | GraphFrames / GraphX | 1,42x |
+
+Au total, six comparaisons ont été réalisées avec
+cinq répétitions par méthode, soit 60 mesures.
+
+La meilleure accélération mesurée concerne le calcul
+des degrés avec GraphX, avec une réduction du temps
+d'exécution de 74,98 %.
+
+![Benchmark Comparison](docs/screenshots/406-dashboard-benchmark-comparison.png)
+
+![Benchmark Speedup](docs/screenshots/407-dashboard-benchmark-speedup.png)
+
+Les résultats correspondent à l'environnement expérimental
+du projet et ne constituent pas des garanties universelles
+de performance.
+
+### Data Quality
+
+Le module Data Quality centralise la validation de
+l'intégrité des différentes couches du Data Lake.
+
+| Indicateur | Résultat |
+|---|---:|
+| Événements historiques bruts | 50 000 |
+| Doublons historiques détectés | 976 |
+| Taux de doublons avant nettoyage | 1,95 % |
+| Événements historiques nettoyés | 49 024 |
+| Doublons historiques résiduels | 0 |
+| Doublons métier Streaming | 0 |
+| Doublons techniques Streaming | 0 |
+| Offsets Kafka manquants | 0 |
+| Lignes rejetées par le watermark | 38 |
+| Événements Kafka récupérés | 3 600 |
+| Doublons supprimés lors de la reprise Silver | 71 |
+| Lignes Gold perdues lors de la reprise | 0 |
+
+Le registre qualité comprend 56 contrôles.
+
+| Statut | Nombre |
+|---|---:|
+| PASS | 54 |
+| WARN | 2 |
+| FAIL | 0 |
+| Conformité hors avertissements | 100 % |
+
+Les deux avertissements attendus concernent :
+
+- La présence de 976 doublons dans la source brute.
+- Le rejet de 38 lignes par la politique watermark.
+
+Ces avertissements documentent le comportement observé
+lors des expériences de nettoyage et de Streaming.
+
+![Data Quality KPI](docs/screenshots/415-dashboard-quality-kpi.png)
+
+![Quality Audit](docs/screenshots/424-dashboard-quality-audit.png)
+
+Le registre peut être filtré par couche, statut et
+périmètre, puis exporté au format CSV.
+
+### Validation technique
+
+Chaque service analytique dispose de tests permettant
+de vérifier l'accès aux données, la cohérence des KPI,
+les agrégations et les fonctionnalités métier.
+
+| Module de test | Tests réussis |
+|---|---:|
+| Data Access | 16/16 |
+| Overview | 12/12 |
+| Batch Analytics | 17/17 |
+| Streaming Analytics | 18/18 |
+| Stations Analytics | 14/14 |
+| Graph Analytics | 18/18 |
+| Rebalancing Analytics | 18/18 |
+| Benchmark Analytics | 18/18 |
+| Data Quality | 18/18 |
+| **Total** | **149/149** |
+
+Commandes de validation :
+
+```bash
+python -m dashboard.tests.test_environment
+python -m dashboard.tests.test_data_access
+python -m dashboard.tests.test_overview
+python -m dashboard.tests.test_batch
+python -m dashboard.tests.test_streaming
+python -m dashboard.tests.test_stations
+python -m dashboard.tests.test_graph
+python -m dashboard.tests.test_rebalancing
+python -m dashboard.tests.test_benchmark
+python -m dashboard.tests.test_quality
+```
+
+Le test d'environnement constitue une vérification
+préalable distincte des neuf modules de régression.
+
+### Tests de régression finaux
+
+Une campagne de régression finale a été exécutée
+après l'intégration des huit interfaces analytiques.
+
+```text
+Modules tested : 9
+Modules passed : 9
+Modules failed : 0
+```
+
+![Final Regression Tests](docs/screenshots/427-dashboard-final-regression-tests.png)
+
+### Limites
+
+- Les données utilisées sont simulées à des fins académiques.
+- Le dashboard nécessite la disponibilité du Data Lake MinIO.
+- Les résultats expérimentaux JSON représentent des mesures
+  enregistrées et non un monitoring continu en temps réel.
+- Les fenêtres Gold finalisées dépendent notamment du watermark.
+- Les recommandations de rééquilibrage sont des estimations
+  fondées sur les flux historiques.
+- Les mesures de performance dépendent de l'environnement
+  matériel et logiciel utilisé.
+
+### Statut de validation
+
+- [x] Configuration de l'environnement Python
+- [x] Connexion MinIO
+- [x] Lecture Parquet
+- [x] Lecture Delta Lake
+- [x] Delta Time Travel
+- [x] Exploitation des rapports JSON
+- [x] Architecture modulaire Streamlit
+- [x] Vue d'ensemble
+- [x] Batch Analytics
+- [x] Streaming Analytics
+- [x] Stations et cartographie
+- [x] Graph Analytics
+- [x] Rééquilibrage
+- [x] Benchmarks
+- [x] Data Quality
+- [x] Tests de régression des neuf modules
+
+**PHASE 9 - DASHBOARD STREAMLIT: SUCCESS**
+
+---
 
 
 ### Arrêt de l'infrastructure
